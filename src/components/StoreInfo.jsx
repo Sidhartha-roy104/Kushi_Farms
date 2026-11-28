@@ -128,7 +128,7 @@ export default function StoreInfo() {
 
           <div className="contact-hub-visual">
             <img
-              src="/kushi-farm-banner.webp"
+              src="/wholeretailimg.webp"
               alt="Kushi Dairy Products — Fresh milk, curd, ghee, paneer, and honey from our Chaparam farm"
               loading="lazy"
               width="640"
