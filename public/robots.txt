@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin-login
+Disallow: /dashboard
+Disallow: /login
+Disallow: /order-success
+
+Sitemap: https://www.kushidairy.com/sitemap.xml
