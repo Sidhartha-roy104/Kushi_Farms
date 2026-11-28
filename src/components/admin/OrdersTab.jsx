@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, useCallback } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatINR } from '../../context/CartContext';
 import { useSettings } from '../../context/SettingsContext';
-import { downloadInvoicePdf } from '../../lib/invoicePdf';
 
 const STATUS_LABELS = {
   placed: 'Placed',
@@ -139,7 +138,8 @@ export default function OrdersTab({ onNotify }) {
               : o
           )
         );
-        downloadInvoicePdf(data);
+        const { downloadInvoicePdf } = await import('../../lib/invoicePdf');
+        await downloadInvoicePdf(data);
         onNotify?.(`Invoice ${data.invoice_number} downloaded`);
         return;
       }
@@ -176,7 +176,8 @@ export default function OrdersTab({ onNotify }) {
         )
       );
 
-      downloadInvoicePdf({
+      const { downloadInvoicePdf } = await import('../../lib/invoicePdf');
+      await downloadInvoicePdf({
         invoice_number: invoiceNumber,
         invoice_generated_at: invoiceGeneratedAt,
         order,

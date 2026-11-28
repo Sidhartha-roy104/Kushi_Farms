@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
+import { getClientIp } from '../_shared/ip.ts';
 
 const RATE_PER_KM = 10;
 const FREE_DELIVERY_RADIUS_KM = 5;
@@ -88,6 +89,41 @@ Deno.serve(async (req) => {
     }
     if (!/^[0-9]{6}$/.test(pincode)) {
       return jsonResponse({ error: 'Enter a valid 6-digit pincode' }, 400);
+    }
+
+    const clientIp = getClientIp(req);
+    const { data: ipAllowed, error: ipRateErr } = await supabase.rpc('check_rate_limit', {
+      p_key: `order_ip:${clientIp}`,
+      p_limit: 30,
+      p_window_seconds: 3600
+    });
+    if (ipRateErr) {
+      console.error('Rate limit IP RPC error (failing open):', ipRateErr.message);
+    } else if (ipAllowed === false) {
+      return jsonResponse(
+        {
+          error:
+            'Too many order attempts right now. Please wait a little while or place your order directly on WhatsApp (+91 8464952708).'
+        },
+        429
+      );
+    }
+
+    const { data: phoneAllowed, error: phoneRateErr } = await supabase.rpc('check_rate_limit', {
+      p_key: `order_phone:${phone}`,
+      p_limit: 5,
+      p_window_seconds: 3600
+    });
+    if (phoneRateErr) {
+      console.error('Rate limit phone RPC error (failing open):', phoneRateErr.message);
+    } else if (phoneAllowed === false) {
+      return jsonResponse(
+        {
+          error:
+            'Too many order attempts for this mobile number. Please wait a little while or order via WhatsApp (+91 8464952708).'
+        },
+        429
+      );
     }
 
     // 1. Load store settings from DB

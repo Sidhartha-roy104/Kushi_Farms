@@ -1,6 +1,3 @@
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
-
 function fmtRs(amount) {
   return `Rs. ${Number(amount || 0).toFixed(2)}`;
 }
@@ -13,12 +10,16 @@ function fmtDate(iso) {
   });
 }
 
-export function downloadInvoicePdf({
+export async function downloadInvoicePdf({
   invoice_number,
   invoice_generated_at,
   order,
   settings
 }) {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable')
+  ]);
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const storeName = settings?.store_name || 'Kushi Dairy Products';
   const storePhone = settings?.phone || '8464952708';
