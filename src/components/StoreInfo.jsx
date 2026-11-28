@@ -134,43 +134,6 @@ export default function StoreInfo() {
               width="640"
               height="478"
             />
-            <div className="contact-visual-badge">
-              <img
-                src="/logo.webp"
-                alt="Kushi Dairy"
-                className="contact-visual-logo"
-              />
-              <div className="contact-visual-text">
-                <strong>Simple Goodness. Every Day.</strong>
-                <span>100% Pure · Farm Fresh from Chaparam</span>
-              </div>
-            </div>
-
-            <div className="contact-visual-signature" aria-hidden="true">
-              <div className="contact-visual-sig-text">
-                <span>Purely Yours</span>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                </svg>
-              </div>
-              <svg width="92" height="12" viewBox="0 0 110 14" fill="none">
-                <path
-                  d="M4 11C34 4 74 3 106 8"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
           </div>
         </div>
       </div>
