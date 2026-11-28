@@ -11,7 +11,7 @@ import { getPincodeDeliveryInfo, ACTIVE_PINCODES, RATE_PER_KM } from '../lib/pin
 export default function CheckoutForm({ onBack }) {
   const { cart, cartSummary, clearCart, closeAllOverlays } = useCart();
   const { settings } = useSettings();
-  const { customer } = useCustomer();
+  const { customer, isLoggedIn } = useCustomer();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -206,6 +206,37 @@ export default function CheckoutForm({ onBack }) {
         </button>
         <span className="checkout-step-tag">Delivery Details</span>
       </div>
+
+      {!isLoggedIn && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            padding: '10px 12px',
+            borderRadius: '12px',
+            background: 'var(--bg-ice)',
+            border: '1px solid var(--border-subtle)',
+            marginBottom: '12px'
+          }}
+        >
+          <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
+            Login to save order history &amp; auto-fill address
+          </span>
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ height: '32px', padding: '0 12px', fontSize: '0.76rem', whiteSpace: 'nowrap', flexShrink: 0 }}
+            onClick={() => {
+              closeAllOverlays();
+              navigate('/login', { state: { from: '/?openCart=1' } });
+            }}
+          >
+            Login / Sign Up →
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="checkout-error" role="alert">

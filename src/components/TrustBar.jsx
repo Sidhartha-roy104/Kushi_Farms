@@ -114,7 +114,7 @@ const SUBSCRIPTION_PLANS = {
 export default function TrustBar() {
   const navigate = useNavigate();
   const { settings } = useSettings();
-  const { customer } = useCustomer();
+  const { customer, isLoggedIn } = useCustomer();
 
   const [activePlanKey, setActivePlanKey] = useState(null);
   const [modalStep, setModalStep] = useState('details'); // 'details' | 'checkout'
@@ -553,13 +553,27 @@ export default function TrustBar() {
                   </div>
 
                   <div className="plan-modal-actions">
+                    {!isLoggedIn && (
+                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0 0 8px', textAlign: 'center' }}>
+                        Create a free account or login to track this subscription in <strong>My Dashboard</strong>.
+                      </p>
+                    )}
                     <button
                       type="button"
                       className="btn-primary"
                       style={{ width: '100%', height: '46px' }}
-                      onClick={() => setModalStep('checkout')}
+                      onClick={() => {
+                        if (!isLoggedIn) {
+                          closePlanModal();
+                          navigate('/login', { state: { from: '/' } });
+                          return;
+                        }
+                        setModalStep('checkout');
+                      }}
                     >
-                      Subscribe &amp; Pay {formatINR(activePlan.price)} →
+                      {isLoggedIn
+                        ? `Subscribe & Pay ${formatINR(activePlan.price)} →`
+                        : `Login / Create Account to Subscribe →`}
                     </button>
                     <button
                       type="button"

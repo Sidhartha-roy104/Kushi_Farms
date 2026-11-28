@@ -34,7 +34,7 @@ export default function CustomPackageModal({
 }) {
   const navigate = useNavigate();
   const { settings } = useSettings();
-  const { customer } = useCustomer();
+  const { customer, isLoggedIn } = useCustomer();
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -406,6 +406,35 @@ export default function CustomPackageModal({
           </div>
         )}
 
+        {!isLoggedIn ? (
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: '14px',
+              background: 'var(--bg-ice)',
+              border: '1px solid var(--border-subtle)',
+              marginBottom: '12px'
+            }}
+          >
+            <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--brand-navy)', marginBottom: '4px' }}>
+              Account Required for Monthly Packages
+            </strong>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '12px', lineHeight: 1.5 }}>
+              Create a free account or login so your package appears in <strong>My Dashboard</strong> with days-remaining tracking, receipts, and renewals.
+            </p>
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ width: '100%', height: '46px' }}
+              onClick={() => {
+                onClose();
+                navigate('/login', { state: { from: '/#custom-package' } });
+              }}
+            >
+              Login / Create Account to Pay {formatINR(grandTotal)} →
+            </button>
+          </div>
+        ) : (
         <form onSubmit={handlePayPackage} noValidate>
           <div className="guest-inputs" style={{ marginBottom: '10px' }}>
             <div className="form-field" style={{ marginBottom: 0 }}>
@@ -507,6 +536,7 @@ export default function CustomPackageModal({
                 : `Pay ${formatINR(grandTotal)} Now`}
           </button>
         </form>
+        )}
 
         <button
           type="button"

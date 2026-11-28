@@ -295,6 +295,13 @@ Deno.serve(async (req) => {
     const customerId = customer.id ? String(customer.id).trim() : null;
     const customerEmail = customer.email ? String(customer.email).trim().toLowerCase() : null;
 
+    if ((subscriptionPlan || customPackage) && !customerId) {
+      return jsonResponse(
+        { error: 'Please login or create an account to purchase a subscription plan.' },
+        401
+      );
+    }
+
     // 3. Create order row
     const { data: order, error: orderError } = await supabase
       .from('orders')
