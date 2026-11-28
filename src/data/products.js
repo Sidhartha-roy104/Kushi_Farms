@@ -27,6 +27,27 @@ export const PRODUCTS = [
     ]
   },
   {
+    id: 'fresh-curd',
+    name: 'Fresh Curd',
+    brandLine: 'KUSHI DAIRY · HOMESTYLE SET',
+    purity: '★ 4.9 · Thick',
+    badge: 'Daily Set',
+    badgeTone: 'blue',
+    category: 'Dairy',
+    pills: ['Live Probiotics', 'Mild & Creamy', 'Set Daily'],
+    image: '/products/fresh-curd.webp',
+    fallback: 'https://placehold.co/600x440/E5F0FF/1256A8?text=Fresh+Daily+Curd',
+    description:
+      'Thick, creamy, mildly sweet homestyle perugu (curd) set daily from fresh milk—essential for every Andhra lunch.',
+    kitchenTip:
+      'Perfect for cooling curd rice (daddojanam), onion raita, or whisked into spiced buttermilk.',
+    freshness: 'Set fresh daily · Keep chilled at 4°C for mild, non-sour taste.',
+    variants: [
+      { label: '180 g', price: 10 },
+      { label: '450 g', price: 32 }
+    ]
+  },
+  {
     id: 'frozen-paneer',
     name: 'Frozen Paneer',
     brandLine: 'KUSHI DAIRY · FRESH CHOICE',
@@ -46,6 +67,29 @@ export const PRODUCTS = [
       { label: '200 g', price: 95 },
       { label: '500 g', price: 255 },
       { label: '1 kg', price: 450 }
+    ]
+  },
+  {
+    id: 'pure-desi-ghee',
+    name: 'Pure Desi Ghee',
+    brandLine: 'KUSHI DAIRY · TRADITIONAL',
+    purity: '★ 5.0 · Grainy',
+    badge: 'Traditional',
+    badgeTone: 'gold',
+    category: 'Dairy',
+    pills: ['Slow Clarified', 'Rich Aroma', '100% Pure'],
+    image: '/products/pure-desi-ghee.webp',
+    fallback: 'https://placehold.co/600x440/FEF8DF/9A6700?text=Pure+Desi+Ghee',
+    description:
+      'Rich, grainy, aromatic desi ghee slow-clarified for hot steamed rice, pappu, dosas, and festive sweets.',
+    kitchenTip:
+      'Spoon over hot mudda pappu and avakaya rice for an unmistakable coastal Andhra comfort meal.',
+    freshness:
+      '100% Pure · Naturally shelf-stable in a cool, dry kitchen cupboard.',
+    variants: [
+      { label: '250 g', price: 350 },
+      { label: '500 g', price: 650 },
+      { label: '1 kg', price: 1200 }
     ]
   },
   {
@@ -133,50 +177,6 @@ export const PRODUCTS = [
       { label: '250 g', price: 50 },
       { label: '500 g', price: 95 },
       { label: '1 kg', price: 185 }
-    ]
-  },
-  {
-    id: 'fresh-curd',
-    name: 'Fresh Curd',
-    brandLine: 'KUSHI DAIRY · HOMESTYLE SET',
-    purity: '★ 4.9 · Thick',
-    badge: 'Daily Set',
-    badgeTone: 'blue',
-    category: 'Dairy',
-    pills: ['Live Probiotics', 'Mild & Creamy', 'Set Daily'],
-    image: '/products/fresh-curd.webp',
-    fallback: 'https://placehold.co/600x440/E5F0FF/1256A8?text=Fresh+Daily+Curd',
-    description:
-      'Thick, creamy, mildly sweet homestyle perugu (curd) set daily from fresh milk—essential for every Andhra lunch.',
-    kitchenTip:
-      'Perfect for cooling curd rice (daddojanam), onion raita, or whisked into spiced buttermilk.',
-    freshness: 'Set fresh daily · Keep chilled at 4°C for mild, non-sour taste.',
-    variants: [
-      { label: '180 g', price: 10 },
-      { label: '450 g', price: 32 }
-    ]
-  },
-  {
-    id: 'pure-desi-ghee',
-    name: 'Pure Desi Ghee',
-    brandLine: 'KUSHI DAIRY · TRADITIONAL',
-    purity: '★ 5.0 · Grainy',
-    badge: 'Traditional',
-    badgeTone: 'gold',
-    category: 'Dairy',
-    pills: ['Slow Clarified', 'Rich Aroma', '100% Pure'],
-    image: '/products/pure-desi-ghee.webp',
-    fallback: 'https://placehold.co/600x440/FEF8DF/9A6700?text=Pure+Desi+Ghee',
-    description:
-      'Rich, grainy, aromatic desi ghee slow-clarified for hot steamed rice, pappu, dosas, and festive sweets.',
-    kitchenTip:
-      'Spoon over hot mudda pappu and avakaya rice for an unmistakable coastal Andhra comfort meal.',
-    freshness:
-      '100% Pure · Naturally shelf-stable in a cool, dry kitchen cupboard.',
-    variants: [
-      { label: '250 g', price: 350 },
-      { label: '500 g', price: 650 },
-      { label: '1 kg', price: 1200 }
     ]
   }
 ];

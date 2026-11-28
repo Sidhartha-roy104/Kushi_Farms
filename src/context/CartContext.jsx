@@ -116,7 +116,7 @@ export function CartProvider({ children }) {
 
     async function loadProducts() {
       if (!supabase) {
-        setProducts(FALLBACK_PRODUCTS);
+        setProducts(sortProductsByDisplayOrder(FALLBACK_PRODUCTS));
         setLoadingProducts(false);
         return;
       }

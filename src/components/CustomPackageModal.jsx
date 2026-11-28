@@ -309,243 +309,231 @@ export default function CustomPackageModal({
           &times;
         </button>
 
-        <span className="eyebrow">
-          CUSTOM KUSHI PACKAGE · {durationMonths === 3 ? '3 MONTHS' : '1 MONTH'}
-        </span>
-        <h3
-          id="customPkgModalTitle"
-          style={{ fontSize: '1.4rem', marginBottom: '4px' }}
-        >
-          {durationMonths === 3 ? '3-Month Package Summary' : '1-Month Package Summary'}
-        </h3>
-        <p
-          style={{
-            fontSize: '0.84rem',
-            color: 'var(--text-secondary)',
-            marginBottom: '12px'
-          }}
-        >
-          Slot: <strong>{dailySlot}</strong> · Schedule: <strong>{chosenSchedules}</strong>
-          {hasTwiceWeekly && (
-            <>
-              {' '}· 2x/Week: <strong>{twiceWeeklyDays}</strong>
-            </>
-          )}
-        </p>
-
-        <div className="cpkg-modal-summary">
-          {breakdown.map((item) => (
-            <div className="cpkg-modal-row" key={item.id}>
-              <div>
-                <strong>
-                  {item.name} ({item.variantLabel}) × {item.qty}
-                </strong>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                  {FREQ_LABELS[item.frequency]} · {formatINR(item.price)} ×{' '}
-                  {item.qty * item.multiplier} packs
-                </div>
-              </div>
-              <strong>
-                {item.frequency === 'festival'
-                  ? '₹0 Advance'
-                  : formatINR(item.lineTotal)}
-              </strong>
-            </div>
-          ))}
-
-          <div className="cpkg-modal-totals">
-            <div className="summary-row">
-              <span>{durationMonths === 3 ? '3-Month Package Value' : 'Monthly Package Value'}</span>
-              <span>{formatINR(rawMonthlyTotal)}</span>
-            </div>
-            <div className="summary-row">
-              <span>
-                {deliveryInfo
-                  ? deliveryInfo.isFree
-                    ? `Delivery (${deliveryInfo.area} · ${deliveryInfo.distanceKm} km, within 5 km)`
-                    : `Delivery (${deliveryInfo.area} · ${deliveryInfo.distanceKm} km × ₹${RATE_PER_KM}/km)`
-                  : `Delivery (Free ≥₹${threshold} within 5 km · else ₹${RATE_PER_KM}/km)`}
-              </span>
-              <span>
-                {deliveryInfo ? (
-                  deliveryInfo.isFree ? (
-                    <strong style={{ color: 'var(--brand-green-dark)' }}>FREE</strong>
-                  ) : (
-                    formatINR(deliveryFee)
-                  )
-                ) : (
-                  '—'
-                )}
-              </span>
-            </div>
-            <div className="summary-row total">
-              <span>
-                Total Payable{' '}
-                <small style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>
-                  (~₹{perDayApprox}/day)
-                </small>
-              </span>
-              <span>{formatINR(grandTotal)}</span>
-            </div>
-          </div>
+        <div className="cpkg-modal-header">
+          <span className="eyebrow cpkg-modal-eyebrow">
+            CUSTOM KUSHI PACKAGE · {durationMonths === 3 ? '3 MONTHS' : '1 MONTH'}
+          </span>
+          <h3 id="customPkgModalTitle" className="cpkg-modal-title">
+            {durationMonths === 3 ? '3-Month Package Summary' : '1-Month Package Summary'}
+          </h3>
+          <p className="cpkg-modal-meta">
+            Slot: <strong>{dailySlot}</strong> · Schedule: <strong>{chosenSchedules}</strong>
+            {hasTwiceWeekly && (
+              <>
+                {' '}· 2x/Week: <strong>{twiceWeeklyDays}</strong>
+              </>
+            )}
+          </p>
         </div>
 
-        {deliveryInfo && !deliveryInfo.meetsMinOrder && (
-          <div className="checkout-error" role="alert">
-            <strong>Minimum Order Required (₹{deliveryInfo.minOrderAmount})</strong>
-            <p>
-              For {deliveryInfo.area} ({deliveryInfo.distanceKm} km), minimum order
-              is ₹{deliveryInfo.minOrderAmount}. Add {formatINR(deliveryInfo.shortfall)} more.
-            </p>
-          </div>
-        )}
+        <div className="cpkg-modal-scroll">
+          <div className="cpkg-modal-summary">
+            {breakdown.map((item) => (
+              <div className="cpkg-modal-row" key={item.id}>
+                <div className="cpkg-modal-item-info">
+                  <strong>
+                    {item.name} ({item.variantLabel}) × {item.qty}
+                  </strong>
+                  <span>
+                    {FREQ_LABELS[item.frequency]} · {formatINR(item.price)} ×{' '}
+                    {item.qty * item.multiplier} packs
+                  </span>
+                </div>
+                <strong className="cpkg-modal-item-price">
+                  {item.frequency === 'festival'
+                    ? '₹0 Advance'
+                    : formatINR(item.lineTotal)}
+                </strong>
+              </div>
+            ))}
 
-        {error && (
-          <div className="checkout-error" role="alert">
-            <p>{error}</p>
-          </div>
-        )}
-
-        {!isLoggedIn ? (
-          <div
-            style={{
-              padding: '14px 16px',
-              borderRadius: '14px',
-              background: 'var(--bg-ice)',
-              border: '1px solid var(--border-subtle)',
-              marginBottom: '12px'
-            }}
-          >
-            <strong style={{ display: 'block', fontSize: '0.92rem', color: 'var(--brand-navy)', marginBottom: '4px' }}>
-              Account Required for Monthly Packages
-            </strong>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '12px', lineHeight: 1.5 }}>
-              Create a free account or login so your package appears in <strong>My Dashboard</strong> with days-remaining tracking, receipts, and renewals.
-            </p>
-            <button
-              type="button"
-              className="btn-primary"
-              style={{ width: '100%', height: '46px' }}
-              onClick={() => {
-                onClose();
-                navigate('/login', { state: { from: '/#custom-package' } });
-              }}
-            >
-              Login / Create Account to Pay {formatINR(grandTotal)} →
-            </button>
-          </div>
-        ) : (
-        <form onSubmit={handlePayPackage} noValidate>
-          <div className="guest-inputs" style={{ marginBottom: '10px' }}>
-            <div className="form-field" style={{ marginBottom: 0 }}>
-              <label htmlFor="cpkgName">Your Name *</label>
-              <input
-                type="text"
-                id="cpkgName"
-                placeholder="e.g., Ramesh Kumar"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                required
-                disabled={submitting}
-              />
-            </div>
-            <div className="form-field" style={{ marginBottom: 0 }}>
-              <label htmlFor="cpkgPhone">Mobile Number *</label>
-              <input
-                type="tel"
-                id="cpkgPhone"
-                placeholder="10-digit mobile"
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                required
-                disabled={submitting}
-              />
+            <div className="cpkg-modal-totals">
+              <div className="summary-row cpkg-summary-line">
+                <span>{durationMonths === 3 ? '3-Month Package Value' : 'Monthly Package Value'}</span>
+                <span className="cpkg-summary-val">{formatINR(rawMonthlyTotal)}</span>
+              </div>
+              <div className="summary-row cpkg-summary-line cpkg-delivery-row">
+                <span className="cpkg-delivery-label">
+                  {deliveryInfo
+                    ? deliveryInfo.isFree
+                      ? `Delivery (${deliveryInfo.area} · ${deliveryInfo.distanceKm} km, within 5 km)`
+                      : `Delivery (${deliveryInfo.area} · ${deliveryInfo.distanceKm} km × ₹${RATE_PER_KM}/km)`
+                    : `Delivery (Free ≥₹${threshold} within 5 km · else ₹${RATE_PER_KM}/km)`}
+                </span>
+                <span className="cpkg-summary-val">
+                  {deliveryInfo ? (
+                    deliveryInfo.isFree ? (
+                      <strong style={{ color: 'var(--brand-green-dark)' }}>FREE</strong>
+                    ) : (
+                      formatINR(deliveryFee)
+                    )
+                  ) : (
+                    '—'
+                  )}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="guest-inputs" style={{ marginBottom: '10px' }}>
-            <div className="form-field" style={{ marginBottom: 0 }}>
-              <label htmlFor="cpkgArea">House / Street Address *</label>
-              <input
-                type="text"
-                id="cpkgArea"
-                placeholder="Door no, street, village"
-                value={deliveryArea}
-                onChange={(e) => setDeliveryArea(e.target.value)}
-                required
-                disabled={submitting}
-              />
+          {deliveryInfo && !deliveryInfo.meetsMinOrder && (
+            <div className="checkout-error" role="alert">
+              <strong>Minimum Order Required (₹{deliveryInfo.minOrderAmount})</strong>
+              <p>
+                For {deliveryInfo.area} ({deliveryInfo.distanceKm} km), minimum order
+                is ₹{deliveryInfo.minOrderAmount}. Add {formatINR(deliveryInfo.shortfall)} more.
+              </p>
             </div>
-            <div className="form-field" style={{ marginBottom: 0 }}>
-              <label htmlFor="cpkgPincode">Pincode *</label>
-              <input
-                type="text"
-                id="cpkgPincode"
-                placeholder="e.g., 532401"
-                maxLength={6}
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                required
-                disabled={submitting}
-              />
-            </div>
-          </div>
+          )}
 
-          <div className="payment-method-box" style={{ marginBottom: '12px' }}>
-            <span className="payment-method-label">Payment Method</span>
-            <div className="payment-method-options">
-              <label className="payment-radio">
-                <input
-                  type="radio"
-                  name="cpkgPayMethod"
-                  value="razorpay"
-                  checked={paymentMethod === 'razorpay'}
-                  onChange={() => setPaymentMethod('razorpay')}
-                  disabled={submitting}
-                />
-                <span>Pay Online (PhonePe / GPay / UPI / Card)</span>
-              </label>
-              <label className="payment-radio">
-                <input
-                  type="radio"
-                  name="cpkgPayMethod"
-                  value="cod"
-                  checked={paymentMethod === 'cod'}
-                  onChange={() => setPaymentMethod('cod')}
-                  disabled={submitting}
-                />
-                <span>Cash on Delivery (COD)</span>
-              </label>
+          {error && (
+            <div className="checkout-error" role="alert">
+              <p>{error}</p>
             </div>
-          </div>
+          )}
+
+          {!isLoggedIn ? (
+            <div className="cpkg-auth-gate-card">
+              <strong>Account Required for Monthly Packages</strong>
+              <p>
+                Create a free account or login so your package appears in <strong>My Dashboard</strong> with days-remaining tracking, receipts, and renewals.
+              </p>
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ width: '100%', height: '46px' }}
+                onClick={() => {
+                  onClose();
+                  navigate('/login', { state: { from: '/#custom-package' } });
+                }}
+              >
+                Login / Create Account to Pay {formatINR(grandTotal)} →
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handlePayPackage} noValidate>
+              <div className="guest-inputs" style={{ marginBottom: '10px' }}>
+                <div className="form-field" style={{ marginBottom: 0 }}>
+                  <label htmlFor="cpkgName">Your Name *</label>
+                  <input
+                    type="text"
+                    id="cpkgName"
+                    placeholder="e.g., Ramesh Kumar"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    required
+                    disabled={submitting}
+                  />
+                </div>
+                <div className="form-field" style={{ marginBottom: 0 }}>
+                  <label htmlFor="cpkgPhone">Mobile Number *</label>
+                  <input
+                    type="tel"
+                    id="cpkgPhone"
+                    placeholder="10-digit mobile"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    required
+                    disabled={submitting}
+                  />
+                </div>
+              </div>
+
+              <div className="guest-inputs" style={{ marginBottom: '10px' }}>
+                <div className="form-field" style={{ marginBottom: 0 }}>
+                  <label htmlFor="cpkgArea">House / Street Address *</label>
+                  <input
+                    type="text"
+                    id="cpkgArea"
+                    placeholder="Door no, street, village"
+                    value={deliveryArea}
+                    onChange={(e) => setDeliveryArea(e.target.value)}
+                    required
+                    disabled={submitting}
+                  />
+                </div>
+                <div className="form-field" style={{ marginBottom: 0 }}>
+                  <label htmlFor="cpkgPincode">Pincode *</label>
+                  <input
+                    type="text"
+                    id="cpkgPincode"
+                    placeholder="e.g., 532401"
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                    required
+                    disabled={submitting}
+                  />
+                </div>
+              </div>
+
+              <div className="payment-method-box" style={{ marginBottom: '12px' }}>
+                <span className="payment-method-label">Payment Method</span>
+                <div className="payment-method-options">
+                  <label className="payment-radio">
+                    <input
+                      type="radio"
+                      name="cpkgPayMethod"
+                      value="razorpay"
+                      checked={paymentMethod === 'razorpay'}
+                      onChange={() => setPaymentMethod('razorpay')}
+                      disabled={submitting}
+                    />
+                    <span>Pay Online (PhonePe / GPay / UPI / Card)</span>
+                  </label>
+                  <label className="payment-radio">
+                    <input
+                      type="radio"
+                      name="cpkgPayMethod"
+                      value="cod"
+                      checked={paymentMethod === 'cod'}
+                      onChange={() => setPaymentMethod('cod')}
+                      disabled={submitting}
+                    />
+                    <span>Cash on Delivery (COD)</span>
+                  </label>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="btn-primary"
+                style={{ width: '100%', height: '46px', marginBottom: '10px' }}
+                disabled={
+                  submitting ||
+                  breakdown.length === 0 ||
+                  (deliveryInfo ? !deliveryInfo.meetsMinOrder : finalMonthlyTotal < 199)
+                }
+              >
+                {submitting
+                  ? 'Processing...'
+                  : paymentMethod === 'cod'
+                    ? `Place COD Package · ${formatINR(grandTotal)}`
+                    : `Pay ${formatINR(grandTotal)} Now`}
+              </button>
+            </form>
+          )}
 
           <button
-            type="submit"
-            className="btn-primary"
-            style={{ width: '100%', height: '46px', marginBottom: '10px' }}
-            disabled={
-              submitting ||
-              breakdown.length === 0 ||
-              (deliveryInfo ? !deliveryInfo.meetsMinOrder : finalMonthlyTotal < 199)
-            }
+            type="button"
+            className="wa-confirm-btn"
+            onClick={handleConfirmWhatsApp}
+            disabled={submitting || breakdown.length === 0}
           >
-            {submitting
-              ? 'Processing...'
-              : paymentMethod === 'cod'
-                ? `Place COD Package · ${formatINR(grandTotal)}`
-                : `Pay ${formatINR(grandTotal)} Now`}
+            Confirm Package on WhatsApp
           </button>
-        </form>
-        )}
+        </div>
 
-        <button
-          type="button"
-          className="wa-confirm-btn"
-          onClick={handleConfirmWhatsApp}
-          disabled={submitting || breakdown.length === 0}
-        >
-          Confirm Package on WhatsApp
-        </button>
+        <div className="cpkg-modal-footer">
+          <div className="summary-row total cpkg-footer-total">
+            <span>
+              Total Payable{' '}
+              <small style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>
+                (~₹{perDayApprox}/day)
+              </small>
+            </span>
+            <span className="cpkg-summary-val">{formatINR(grandTotal)}</span>
+          </div>
+        </div>
       </div>
     </>
   );
