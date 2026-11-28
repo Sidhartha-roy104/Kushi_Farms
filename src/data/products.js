@@ -22,7 +22,8 @@ export const PRODUCTS = [
       'Sourced fresh every morning · Best consumed within 24–48 hours when refrigerated.',
     variants: [
       { label: '200 ml', price: 10 },
-      { label: '500 ml', price: 30 }
+      { label: '500 ml', price: 30 },
+      { label: '1 L', price: 60 }
     ]
   },
   {

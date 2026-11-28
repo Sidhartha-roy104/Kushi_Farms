@@ -4041,13 +4041,22 @@ h4 {
   }
 
   .variant-group {
+    flex-wrap: nowrap;
     gap: 4px;
     margin-bottom: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .variant-group::-webkit-scrollbar {
+    display: none;
   }
 
   .variant-pill {
-    padding: 4px 8px;
-    font-size: 0.68rem;
+    padding: 4px 6px;
+    font-size: 0.65rem;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .details-link-btn {
