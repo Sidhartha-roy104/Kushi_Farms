@@ -221,6 +221,34 @@ export default function Navbar() {
             </button>
           </div>
         </header>
+
+        <div className={`mobile-nav${mobileOpen ? ' open' : ''}`} id="mobileNav">
+          <a href="#home" onClick={() => setMobileOpen(false)}>
+            Home
+          </a>
+          <a href="#products" onClick={() => setMobileOpen(false)}>
+            Our Products
+          </a>
+          <a href="#custom-package" onClick={() => setMobileOpen(false)}>
+            Custom Pack
+          </a>
+          <a href="#about" onClick={() => setMobileOpen(false)}>
+            About Us &amp; Store Hours
+          </a>
+          <a href="#contact" onClick={() => setMobileOpen(false)}>
+            Contact &amp; Delivery Area
+          </a>
+          <Link
+            to={isLoggedIn ? '/dashboard' : '/login'}
+            onClick={() => setMobileOpen(false)}
+            style={{
+              color: isLoggedIn ? 'var(--brand-green-dark)' : 'var(--brand-blue)',
+              fontWeight: 800
+            }}
+          >
+            {isLoggedIn ? '● My Dashboard' : 'Login / Create Account'}
+          </Link>
+        </div>
       </div>
 
       {mobileOpen && (
@@ -230,45 +258,6 @@ export default function Navbar() {
           onClick={() => setMobileOpen(false)}
         />
       )}
-
-      <div className={`mobile-nav${mobileOpen ? ' open' : ''}`} id="mobileNav">
-        <div className="mobile-nav-head">
-          <span>Navigation</span>
-          <button
-            type="button"
-            className="mobile-nav-close"
-            aria-label="Close navigation menu"
-            onClick={() => setMobileOpen(false)}
-          >
-            &times;
-          </button>
-        </div>
-        <a href="#home" onClick={() => setMobileOpen(false)}>
-          Home
-        </a>
-        <a href="#products" onClick={() => setMobileOpen(false)}>
-          Our Products
-        </a>
-        <a href="#custom-package" onClick={() => setMobileOpen(false)}>
-          Custom Pack
-        </a>
-        <a href="#about" onClick={() => setMobileOpen(false)}>
-          About Us &amp; Store Hours
-        </a>
-        <a href="#contact" onClick={() => setMobileOpen(false)}>
-          Contact &amp; Delivery Area
-        </a>
-        <Link
-          to={isLoggedIn ? '/dashboard' : '/login'}
-          onClick={() => setMobileOpen(false)}
-          style={{
-            color: isLoggedIn ? 'var(--brand-green-dark)' : 'var(--brand-blue)',
-            fontWeight: 800
-          }}
-        >
-          {isLoggedIn ? '● My Dashboard' : 'Login / Create Account'}
-        </Link>
-      </div>
     </>
   );
 }

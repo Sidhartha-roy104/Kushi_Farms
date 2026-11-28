@@ -507,55 +507,26 @@ h4 {
 
 .mobile-nav {
   display: none;
-  position: fixed;
-  top: 90px;
+  position: absolute;
+  top: 100%;
   left: 14px;
   right: 14px;
-  max-height: calc(100vh - 110px);
+  margin-top: 8px;
+  max-height: calc(100vh - 120px);
   overflow-y: auto;
   background: rgba(255, 255, 255, 0.99);
   backdrop-filter: blur(18px);
   border: 1px solid var(--border-subtle);
   border-radius: 22px;
-  padding: 14px 16px 16px;
+  padding: 12px 14px;
   box-shadow: var(--shadow-lg);
-  z-index: 115;
+  z-index: 125;
   flex-direction: column;
   gap: 4px;
 }
 
 .mobile-nav.open {
   display: flex;
-}
-
-.mobile-nav-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2px 6px 10px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--border-subtle);
-  font-family: var(--font-heading);
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.mobile-nav-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-ice);
-  color: var(--navy-deep);
-  font-size: 1.2rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
 }
 
 .mobile-nav a {
