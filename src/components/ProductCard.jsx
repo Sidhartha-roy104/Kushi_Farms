@@ -96,7 +96,7 @@ export default function ProductCard({ product }) {
           className="details-link-btn"
           onClick={() => openQuickView(product.id)}
         >
-          Choose size &amp; view details →
+          View details →
         </button>
 
         <div className="product-footer">

@@ -128,11 +128,15 @@ export default function StoreInfo() {
 
           <div className="contact-hub-visual">
             <img
-              src="/finalwholesaleimg.webp"
+              src="https://uvwyydxeagyyrnjxtfml.supabase.co/storage/v1/object/public/products/finalwholesaleimg.webp"
               alt="Kushi Dairy Wholesale and Retail — Fresh milk, curd, ghee, paneer, and honey"
               loading="lazy"
               width="640"
               height="478"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/finalwholesaleimg.webp';
+              }}
             />
           </div>
         </div>
