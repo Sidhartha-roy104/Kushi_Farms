@@ -16,9 +16,30 @@ const DEFAULT_FREQ_BY_SLUG = {
   mushroom: 'twice_weekly',
   'sweet-corn': 'twice_weekly',
   'green-peas': 'twice_weekly',
+  butter: 'twice_weekly',
   honey: 'monthly',
   'pure-desi-ghee': 'monthly'
 };
+
+const HIDDEN_FREQS_BY_PRODUCT = [
+  { match: (s, n) => s === 'cows-milk' || n.includes('milk'), hide: ['festival', 'monthly'] },
+  { match: (s, n) => s === 'fresh-curd' || n.includes('curd'), hide: ['festival', 'monthly'] },
+  { match: (s, n) => s === 'frozen-paneer' || n.includes('paneer'), hide: ['daily', 'festival'] },
+  { match: (s, n) => s === 'pure-desi-ghee' || n.includes('ghee'), hide: ['daily', 'twice_weekly'] },
+  { match: (s, n) => s === 'honey' || n.includes('honey'), hide: ['daily', 'twice_weekly'] },
+  { match: (s, n) => s === 'mushroom' || n.includes('mushroom'), hide: ['festival'] },
+  { match: (s, n) => s === 'sweet-corn' || n.includes('sweet corn') || n.includes('sweetcorn'), hide: ['festival'] },
+  { match: (s, n) => s === 'green-peas' || n.includes('green peas') || n.includes('peas'), hide: ['festival'] },
+  { match: (s, n) => s === 'butter' || n.includes('butter'), hide: ['festival'] }
+];
+
+function getAllowedFrequencies(product) {
+  const slug = String(product?.slug || product?.id || '').toLowerCase();
+  const name = String(product?.name || '').toLowerCase();
+  const rule = HIDDEN_FREQS_BY_PRODUCT.find((r) => r.match(slug, name));
+  if (!rule) return FREQUENCIES;
+  return FREQUENCIES.filter((f) => !rule.hide.includes(f.key));
+}
 
 const DAILY_SLOTS = [
   'Morning (06:30–08:30 AM)',
@@ -48,11 +69,23 @@ export default function CustomPackageBuilder() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const getProductConfig = (product) => {
+    const allowed = getAllowedFrequencies(product);
     const existing = selections[product.id];
-    if (existing) return existing;
+    if (existing) {
+      const validFreq = allowed.some((f) => f.key === existing.frequency)
+        ? existing.frequency
+        : allowed[0]?.key || 'daily';
+      return validFreq === existing.frequency
+        ? existing
+        : { ...existing, frequency: validFreq };
+    }
+    const defaultFreq = DEFAULT_FREQ_BY_SLUG[product.id] || 'daily';
+    const safeFreq = allowed.some((f) => f.key === defaultFreq)
+      ? defaultFreq
+      : allowed[0]?.key || 'daily';
     return {
       vIdx: 0,
-      frequency: DEFAULT_FREQ_BY_SLUG[product.id] || 'daily',
+      frequency: safeFreq,
       qty: 0
     };
   };
@@ -278,7 +311,7 @@ export default function CustomPackageBuilder() {
                     <div className="cpkg-field">
                       <span className="cpkg-field-label">DELIVERY SCHEDULE</span>
                       <div className="cpkg-freq-group">
-                        {FREQUENCIES.map((freq) => (
+                        {getAllowedFrequencies(product).map((freq) => (
                           <button
                             key={freq.key}
                             type="button"
