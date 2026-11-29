@@ -118,6 +118,16 @@ export default function TrustBar() {
   const { products, openQuickView } = useCart();
 
   const dailyShowcaseProducts = products.slice(0, 8);
+  const SHORT_DAILY_NAMES = {
+    'cows-milk': "Cow's Milk",
+    'fresh-curd': 'Fresh Curd',
+    'frozen-paneer': 'Paneer',
+    'pure-desi-ghee': 'Desi Ghee',
+    honey: 'Pure Honey',
+    mushroom: 'Mushroom',
+    'sweet-corn': 'Sweet Corn',
+    'green-peas': 'Green Peas'
+  };
   const getMinPrice = (prod) => {
     const prices = (prod?.variants || []).map((v) => Number(v.price)).filter((n) => !Number.isNaN(n));
     return prices.length > 0 ? Math.min(...prices) : 0;
@@ -375,7 +385,9 @@ export default function TrustBar() {
                       }}
                     />
                   </div>
-                  <span className="hero-daily-name">{prod.name}</span>
+                  <span className="hero-daily-name">
+                    {SHORT_DAILY_NAMES[prod.id] || prod.name}
+                  </span>
                   <span className="hero-daily-price">₹{getMinPrice(prod)}</span>
                 </button>
               ))}
@@ -481,7 +493,9 @@ export default function TrustBar() {
                 <circle cx="5.5" cy="18.5" r="2.5"></circle>
                 <circle cx="18.5" cy="18.5" r="2.5"></circle>
               </svg>
-              <strong>On-Time Delivery</strong> · Fresh at your doorstep
+              <span>
+                <strong>On-Time Delivery</strong> · Fresh at your doorstep
+              </span>
             </span>
             <span className="hero-trust-dot" aria-hidden="true">•</span>
             <span className="hero-trust-chip">
@@ -499,7 +513,9 @@ export default function TrustBar() {
                 <path d="M3 10l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
               </svg>
-              <strong>Supporting Local Farmers</strong> · Chaparam, Srikakulam
+              <span>
+                <strong>Supporting Local Farmers</strong> · Chaparam, Srikakulam
+              </span>
             </span>
           </div>
         </div>

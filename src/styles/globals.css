@@ -5151,6 +5151,10 @@ h4 {
   gap: 6px;
 }
 
+.hero-trust-chip svg {
+  flex-shrink: 0;
+}
+
 .hero-trust-chip strong {
   color: var(--navy-deep);
   font-weight: 700;
@@ -5210,7 +5214,8 @@ h4 {
   }
 
   .hero-daily-name {
-    font-size: 0.65rem;
+    font-size: 0.64rem;
+    white-space: nowrap;
   }
 
   .hero-daily-price {
@@ -5231,16 +5236,22 @@ h4 {
   }
 
   .hero-plans-strip .trust-save {
-    font-size: 0.66rem;
+    font-size: 0.62rem;
     padding: 2px 7px;
+    white-space: nowrap;
   }
 
   .hero-trust-footer {
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
     padding-top: 10px;
-    font-size: 0.74rem;
+    font-size: 0.71rem;
     text-align: center;
+  }
+
+  .hero-trust-chip {
+    justify-content: center;
+    white-space: nowrap;
   }
 
   .hero-trust-dot {
