@@ -354,7 +354,7 @@ export default function CustomerDashboard() {
               <div className="cust-empty-card">
                 <strong>No active subscription plan yet</strong>
                 <p>
-                  Start a 1-Month (₹2,199) or 3-Month (₹5,999) plan or customize your own
+                  Start a 1-Month (₹2,399) or 3-Month (₹6,799) plan or customize your own
                   monthly family schedule.
                 </p>
                 <Link to="/#custom-package" className="btn-primary" style={{ height: '44px' }}>
@@ -494,7 +494,7 @@ export default function CustomerDashboard() {
                             disabled={renewing}
                             onClick={() => handleRenewPlan(sub, '1-month')}
                           >
-                            {renewing ? 'Processing...' : '+1 Month (₹2,199)'}
+                            {renewing ? 'Processing...' : '+1 Month (₹2,399)'}
                           </button>
                           <button
                             type="button"
@@ -503,7 +503,7 @@ export default function CustomerDashboard() {
                             disabled={renewing}
                             onClick={() => handleRenewPlan(sub, '3-month')}
                           >
-                            {renewing ? 'Processing...' : '+3 Months · Save ₹657 (₹5,999)'}
+                            {renewing ? 'Processing...' : '+3 Months · Save ₹494 (₹6,799)'}
                           </button>
                         </div>
                       </div>

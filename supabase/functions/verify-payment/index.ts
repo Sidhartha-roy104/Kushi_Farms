@@ -73,11 +73,11 @@ Deno.serve(async (req) => {
           const isThreeMonth = String(subItem.product_name).includes('3-Month');
           const durationMonths = isThreeMonth ? 3 : 1;
           const planItems = [
-            { name: "Cow's Milk", schedule: 'Daily' },
-            { name: 'Fresh Curd', schedule: '3x / Week' },
-            { name: 'Frozen Paneer', schedule: '2x / Week' },
-            { name: 'Pure Desi Ghee', schedule: '1x / Month' },
-            { name: 'Natural Honey', schedule: '1x / Month' }
+            { name: "Cow's Milk (500 ml)", schedule: isThreeMonth ? 'Daily · 90 packs (30/mo)' : 'Daily · 30 packs/mo' },
+            { name: 'Fresh Curd (450 g)', schedule: isThreeMonth ? '2x / Week · 24 packs (8/mo)' : '2x / Week · 8 packs/mo' },
+            { name: 'Frozen Paneer (200 g)', schedule: isThreeMonth ? '2x / Week · 24 packs (8/mo)' : '2x / Week · 8 packs/mo' },
+            { name: 'Pure Desi Ghee (250 g)', schedule: isThreeMonth ? '1x / Month · 3 packs (1/mo)' : '1x / Month · 1 pack/mo' },
+            { name: 'Natural Honey (250 g)', schedule: isThreeMonth ? '1x / Month · 3 packs (1/mo)' : '1x / Month · 1 pack/mo' }
           ];
           await supabase.rpc('create_or_renew_customer_subscription', {
             p_customer_id: orderRow.customer_id,

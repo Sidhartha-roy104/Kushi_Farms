@@ -67,6 +67,7 @@ export default function CustomPackageBuilder() {
   const [durationMonths, setDurationMonths] = useState(1); // 1 | 3
   const [festivals, setFestivals] = useState([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [pkgSearch, setPkgSearch] = useState('');
 
   const getProductConfig = (product) => {
     const allowed = getAllowedFrequencies(product);
@@ -192,6 +193,17 @@ export default function CustomPackageBuilder() {
     [selectedItems]
   );
 
+  const filteredProducts = useMemo(() => {
+    const q = pkgSearch.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        String(p.category || '').toLowerCase().includes(q) ||
+        String(p.badge || '').toLowerCase().includes(q)
+    );
+  }, [products, pkgSearch]);
+
   return (
     <section className="section section-milk" id="custom-package">
       <div className="container">
@@ -249,8 +261,57 @@ export default function CustomPackageBuilder() {
         <div className="cpkg-layout">
           {/* Left: Product Grid + Preferences */}
           <div>
+            <div className="search-wrap" style={{ maxWidth: '100%', marginBottom: '14px' }}>
+              <svg
+                className="search-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="pkgSearchInput"
+                className="search-input"
+                placeholder="Search milk, curd, paneer, ghee, honey..."
+                aria-label="Search custom package products"
+                value={pkgSearch}
+                onChange={(e) => setPkgSearch(e.target.value)}
+              />
+              <button
+                type="button"
+                className={`search-clear${pkgSearch ? ' visible' : ''}`}
+                aria-label="Clear package search"
+                onClick={() => setPkgSearch('')}
+              >
+                &times;
+              </button>
+            </div>
+
+            {filteredProducts.length === 0 ? (
+              <div className="empty-state" style={{ marginBottom: '16px' }}>
+                <p style={{ color: 'var(--text-secondary)', marginBottom: '10px' }}>
+                  No products found for &quot;{pkgSearch}&quot;.
+                </p>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  style={{ height: '38px' }}
+                  onClick={() => setPkgSearch('')}
+                >
+                  Show all products
+                </button>
+              </div>
+            ) : (
             <div className="cpkg-grid">
-              {products.map((product) => {
+              {filteredProducts.map((product) => {
                 const cfg = getProductConfig(product);
                 const variant = product.variants[cfg.vIdx] || product.variants[0];
                 const isUnavailable = product.isActive === false;
@@ -383,6 +444,7 @@ export default function CustomPackageBuilder() {
                 );
               })}
             </div>
+            )}
 
             {/* Delivery Preferences & Festival Pre-Order Strip */}
             <div className="cpkg-prefs-card">

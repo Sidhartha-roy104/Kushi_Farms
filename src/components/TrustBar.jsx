@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { formatINR } from '../context/CartContext';
+import { formatINR, useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
 import { useCustomer } from '../context/CustomerContext';
 import { supabase } from '../lib/supabase';
@@ -25,87 +25,87 @@ function formatDateDisplay(date) {
 const SUBSCRIPTION_PLANS = {
   '1-month': {
     id: '1-month',
-    eyebrow: '1-MONTH SUBSCRIPTION · SAVE ₹20',
+    eyebrow: '1-MONTH SUBSCRIPTION · SAVE ₹32',
     title: '1-Month Kushi Plan',
     subtitle: 'Complete monthly dairy & pantry essentials delivered fresh.',
-    originalPrice: 2219,
-    price: 2199,
-    savings: 'Save ₹20',
+    originalPrice: 2431,
+    price: 2399,
+    savings: 'Save ₹32',
     durationDays: 30,
     durationLabel: '1 Month (30 Days)',
     items: [
       {
         productId: 'cows-milk',
-        name: "Cow's Milk",
+        name: "Cow's Milk (500 ml)",
         schedule: 'Daily',
-        detail: '30 packs / month'
+        detail: '30 packs / month · ₹30 × 30 = ₹900'
       },
       {
         productId: 'fresh-curd',
-        name: 'Fresh Curd',
-        schedule: '3x / Week',
-        detail: '12 packs / month'
+        name: 'Fresh Curd (450 g)',
+        schedule: '2x / Week',
+        detail: '8 packs / month · ₹32 × 8 = ₹256'
       },
       {
         productId: 'frozen-paneer',
-        name: 'Frozen Paneer',
+        name: 'Frozen Paneer (200 g)',
         schedule: '2x / Week',
-        detail: '8 packs / month'
+        detail: '8 packs / month · ₹95 × 8 = ₹760'
       },
       {
         productId: 'pure-desi-ghee',
-        name: 'Pure Desi Ghee',
+        name: 'Pure Desi Ghee (250 g)',
         schedule: '1x / Month',
-        detail: '1 pack / month'
+        detail: '1 pack / month · ₹350'
       },
       {
         productId: 'honey',
-        name: 'Natural Honey',
+        name: 'Natural Honey (250 g)',
         schedule: '1x / Month',
-        detail: '1 pack / month'
+        detail: '1 pack / month · ₹165'
       }
     ]
   },
   '3-month': {
     id: '3-month',
-    eyebrow: '3-MONTH SUBSCRIPTION · SAVE ₹657',
+    eyebrow: '3-MONTH SUBSCRIPTION · SAVE ₹494',
     title: '3-Month Kushi Plan',
-    subtitle: 'All 1-Month Plan essentials extended for 3 full months at max savings.',
-    originalPrice: 6657,
-    price: 5999,
-    savings: 'Save ₹657',
+    subtitle: 'All 1-Month Plan essentials extended for 3 full months (₹2,431/mo value = ₹7,293).',
+    originalPrice: 7293,
+    price: 6799,
+    savings: 'Save ₹494',
     durationDays: 90,
     durationLabel: '3 Months (90 Days)',
     items: [
       {
         productId: 'cows-milk',
-        name: "Cow's Milk",
+        name: "Cow's Milk (500 ml)",
         schedule: 'Daily',
-        detail: '90 packs across 3 months'
+        detail: '90 packs (30/mo) · ₹2,700 value'
       },
       {
         productId: 'fresh-curd',
-        name: 'Fresh Curd',
-        schedule: '3x / Week',
-        detail: '36 packs across 3 months'
+        name: 'Fresh Curd (450 g)',
+        schedule: '2x / Week',
+        detail: '24 packs (8/mo) · ₹768 value'
       },
       {
         productId: 'frozen-paneer',
-        name: 'Frozen Paneer',
+        name: 'Frozen Paneer (200 g)',
         schedule: '2x / Week',
-        detail: '24 packs across 3 months'
+        detail: '24 packs (8/mo) · ₹2,280 value'
       },
       {
         productId: 'pure-desi-ghee',
-        name: 'Pure Desi Ghee',
+        name: 'Pure Desi Ghee (250 g)',
         schedule: '1x / Month',
-        detail: '3 packs across 3 months'
+        detail: '3 packs (1/mo) · ₹1,050 value'
       },
       {
         productId: 'honey',
-        name: 'Natural Honey',
+        name: 'Natural Honey (250 g)',
         schedule: '1x / Month',
-        detail: '3 packs across 3 months'
+        detail: '3 packs (1/mo) · ₹495 value'
       }
     ]
   }
@@ -115,6 +115,13 @@ export default function TrustBar() {
   const navigate = useNavigate();
   const { settings } = useSettings();
   const { customer, isLoggedIn } = useCustomer();
+  const { products, openQuickView } = useCart();
+
+  const dailyShowcaseProducts = products.slice(0, 8);
+  const getMinPrice = (prod) => {
+    const prices = (prod?.variants || []).map((v) => Number(v.price)).filter((n) => !Number.isNaN(n));
+    return prices.length > 0 ? Math.min(...prices) : 0;
+  };
 
   const [activePlanKey, setActivePlanKey] = useState(null);
   const [modalStep, setModalStep] = useState('details'); // 'details' | 'checkout'
@@ -337,128 +344,163 @@ export default function TrustBar() {
   return (
     <>
       <div className="trust-bar-wrap">
-        <div className="trust-bar">
-          <div
-            className="trust-item plan-card plan-one"
-            role="button"
-            tabIndex={0}
-            onClick={() => openPlanModal('1-month')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openPlanModal('1-month');
-              }
-            }}
-          >
-            <span className="trust-icon blue">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="3" y="4" width="18" height="18" rx="3"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-                <path d="M9 16l2 2 4-4"></path>
-              </svg>
-            </span>
-            <div>
-              <strong>1-Month Plan</strong>
-              <div className="trust-plan-price">
-                <s className="trust-strike">₹2,219</s>
-                <span className="trust-price">₹2,199</span>
-              </div>
-              <span className="trust-save">Save ₹20 · Tap for items</span>
+        <div className="trust-hero-card">
+          {/* Top Part: What We Deliver Daily (8-product visual grid) */}
+          <div className="hero-daily-showcase">
+            <div className="hero-daily-head">
+              <span className="hero-daily-eyebrow">
+                WHAT WE DELIVER DAILY · CHAPARAM, SRIKAKULAM
+              </span>
+              <span className="hero-daily-sub">Tap any product to quick-shop</span>
+            </div>
+
+            <div className="hero-daily-grid">
+              {dailyShowcaseProducts.map((prod) => (
+                <button
+                  key={prod.id}
+                  type="button"
+                  className={`hero-daily-tile${prod.isActive === false ? ' unavailable' : ''}`}
+                  onClick={() => openQuickView(prod.id)}
+                >
+                  <div className="hero-daily-thumb">
+                    <img
+                      src={prod.image}
+                      alt={prod.name}
+                      loading="lazy"
+                      width="56"
+                      height="56"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = prod.fallback;
+                      }}
+                    />
+                  </div>
+                  <span className="hero-daily-name">{prod.name}</span>
+                  <span className="hero-daily-price">₹{getMinPrice(prod)}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          <div
-            className="trust-item plan-card plan-three"
-            role="button"
-            tabIndex={0}
-            onClick={() => openPlanModal('3-month')}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openPlanModal('3-month');
-              }
-            }}
-          >
-            <span className="trust-icon gold">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M2 7l4.5 4.5L12 4l5.5 7.5L22 7l-2 11H4L2 7z"></path>
-                <line x1="5" y1="21" x2="19" y2="21"></line>
-              </svg>
-            </span>
-            <div>
-              <strong>3-Month Plan</strong>
-              <div className="trust-plan-price">
-                <s className="trust-strike">₹6,657</s>
-                <span className="trust-price">₹5,999</span>
+          {/* Middle Part: Compact 2-Column Subscription Plan Strip */}
+          <div className="hero-plans-strip">
+            <div
+              className="trust-item plan-card plan-one"
+              role="button"
+              tabIndex={0}
+              onClick={() => openPlanModal('1-month')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openPlanModal('1-month');
+                }
+              }}
+            >
+              <span className="trust-icon blue">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                  <path d="M9 16l2 2 4-4"></path>
+                </svg>
+              </span>
+              <div className="plan-card-body">
+                <strong>1-Month Plan</strong>
+                <div className="trust-plan-price">
+                  <s className="trust-strike">₹2,431</s>
+                  <span className="trust-price">₹2,399</span>
+                </div>
+                <span className="trust-save">Save ₹32 · Tap for items</span>
               </div>
-              <span className="trust-save">Save ₹657 · Tap for items</span>
+            </div>
+
+            <div
+              className="trust-item plan-card plan-three"
+              role="button"
+              tabIndex={0}
+              onClick={() => openPlanModal('3-month')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openPlanModal('3-month');
+                }
+              }}
+            >
+              <span className="trust-icon gold">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M2 7l4.5 4.5L12 4l5.5 7.5L22 7l-2 11H4L2 7z"></path>
+                  <line x1="5" y1="21" x2="19" y2="21"></line>
+                </svg>
+              </span>
+              <div className="plan-card-body">
+                <strong>3-Month Plan</strong>
+                <div className="trust-plan-price">
+                  <s className="trust-strike">₹7,293</s>
+                  <span className="trust-price">₹6,799</span>
+                </div>
+                <span className="trust-save">Save ₹494 · Tap for items</span>
+              </div>
             </div>
           </div>
 
-          <div className="trust-item">
-            <span className="trust-icon blue">
+          {/* Bottom Part: Compact Trust Footer */}
+          <div className="hero-trust-footer">
+            <span className="hero-trust-chip">
               <svg
-                width="22"
-                height="22"
+                width="15"
+                height="15"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="currentColor"
+                stroke="#1256A8"
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                aria-hidden="true"
               >
                 <rect x="1" y="3" width="15" height="13"></rect>
                 <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
                 <circle cx="5.5" cy="18.5" r="2.5"></circle>
                 <circle cx="18.5" cy="18.5" r="2.5"></circle>
               </svg>
+              <strong>On-Time Delivery</strong> · Fresh at your doorstep
             </span>
-            <div>
-              <strong>On-Time Delivery</strong>
-              <span>Fresh at your doorstep</span>
-            </div>
-          </div>
-
-          <div className="trust-item">
-            <span className="trust-icon green">
+            <span className="hero-trust-dot" aria-hidden="true">•</span>
+            <span className="hero-trust-chip">
               <svg
-                width="22"
-                height="22"
+                width="15"
+                height="15"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="currentColor"
+                stroke="#64B232"
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                aria-hidden="true"
               >
                 <path d="M3 10l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
               </svg>
+              <strong>Supporting Local Farmers</strong> · Chaparam, Srikakulam
             </span>
-            <div>
-              <strong>Supporting Local Farmers</strong>
-              <span>Chaparam, Srikakulam</span>
-            </div>
           </div>
         </div>
       </div>

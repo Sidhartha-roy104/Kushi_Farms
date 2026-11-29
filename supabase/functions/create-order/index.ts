@@ -21,12 +21,12 @@ const SUBSCRIPTION_PLANS: Record<
   '1-month': {
     name: '1-Month Kushi Subscription Plan',
     durationDays: 30,
-    price: 2199
+    price: 2399
   },
   '3-month': {
     name: '3-Month Kushi Subscription Plan',
     durationDays: 90,
-    price: 5999
+    price: 6799
   }
 };
 
@@ -389,11 +389,11 @@ Deno.serve(async (req) => {
               p_plan_name: isThree ? '3-Month Kushi Subscription Plan' : '1-Month Kushi Subscription Plan',
               p_duration_months: isThree ? 3 : 1,
               p_items: [
-                { name: "Cow's Milk", schedule: 'Daily' },
-                { name: 'Fresh Curd', schedule: '3x / Week' },
-                { name: 'Frozen Paneer', schedule: '2x / Week' },
-                { name: 'Pure Desi Ghee', schedule: '1x / Month' },
-                { name: 'Natural Honey', schedule: '1x / Month' }
+                { name: "Cow's Milk (500 ml)", schedule: isThree ? 'Daily · 90 packs (30/mo)' : 'Daily · 30 packs/mo' },
+                { name: 'Fresh Curd (450 g)', schedule: isThree ? '2x / Week · 24 packs (8/mo)' : '2x / Week · 8 packs/mo' },
+                { name: 'Frozen Paneer (200 g)', schedule: isThree ? '2x / Week · 24 packs (8/mo)' : '2x / Week · 8 packs/mo' },
+                { name: 'Pure Desi Ghee (250 g)', schedule: isThree ? '1x / Month · 3 packs (1/mo)' : '1x / Month · 1 pack/mo' },
+                { name: 'Natural Honey (250 g)', schedule: isThree ? '1x / Month · 3 packs (1/mo)' : '1x / Month · 1 pack/mo' }
               ],
               p_amount_paid: total,
               p_razorpay_payment_id: null

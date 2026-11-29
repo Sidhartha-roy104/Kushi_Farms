@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import { useCart } from '../context/CartContext';
@@ -11,6 +11,8 @@ export default function Navbar() {
   const { isLoggedIn } = useCustomer();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const mobileSearchRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -20,13 +22,22 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen && !mobileSearchOpen) return;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setMobileOpen(false);
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setMobileSearchOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileOpen]);
+  }, [mobileOpen, mobileSearchOpen]);
+
+  useEffect(() => {
+    if (mobileSearchOpen) {
+      setTimeout(() => mobileSearchRef.current?.focus(), 40);
+    }
+  }, [mobileSearchOpen]);
 
   const handleSearchKeyDown = (e) => {
     if (e.key === 'Enter') {
@@ -131,6 +142,31 @@ export default function Navbar() {
               {isLoggedIn ? '● Dashboard' : 'Login'}
             </Link>
 
+            <button
+              type="button"
+              className={`nav-circle-btn mobile-search-btn${mobileSearchOpen ? ' active' : ''}`}
+              aria-label={mobileSearchOpen ? 'Close product search' : 'Search products'}
+              aria-expanded={mobileSearchOpen}
+              onClick={() => {
+                setMobileOpen(false);
+                setMobileSearchOpen((prev) => !prev);
+              }}
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+
             <a
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hello%20Kushi%20Dairy!%20I%20would%20like%20to%20enquire%20about%20your%20products.`}
               target="_blank"
@@ -186,7 +222,10 @@ export default function Navbar() {
               id="mobileMenuBtn"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={() => {
+                setMobileSearchOpen(false);
+                setMobileOpen((prev) => !prev);
+              }}
             >
               {mobileOpen ? (
                 <svg
@@ -222,6 +261,60 @@ export default function Navbar() {
           </div>
         </header>
 
+        {mobileSearchOpen && (
+          <div className="mobile-search-bar">
+            <div className="search-wrap" style={{ maxWidth: '100%', flex: 1 }}>
+              <svg
+                className="search-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                ref={mobileSearchRef}
+                type="search"
+                className="search-input"
+                placeholder="Search milk, curd, paneer, ghee..."
+                aria-label="Search products"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    setMobileSearchOpen(false);
+                    document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className={`search-clear${searchInput ? ' visible' : ''}`}
+                aria-label="Clear search"
+                onClick={() => setSearchInput('')}
+              >
+                &times;
+              </button>
+            </div>
+            <button
+              type="button"
+              className="btn-primary mobile-search-go"
+              onClick={() => {
+                setMobileSearchOpen(false);
+                document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              Go
+            </button>
+          </div>
+        )}
+
         <div className={`mobile-nav${mobileOpen ? ' open' : ''}`} id="mobileNav">
           <a href="#home" onClick={() => setMobileOpen(false)}>
             Home
@@ -251,11 +344,14 @@ export default function Navbar() {
         </div>
       </div>
 
-      {mobileOpen && (
+      {(mobileOpen || mobileSearchOpen) && (
         <div
           className="mobile-nav-backdrop"
           aria-hidden="true"
-          onClick={() => setMobileOpen(false)}
+          onClick={() => {
+            setMobileOpen(false);
+            setMobileSearchOpen(false);
+          }}
         />
       )}
     </>
