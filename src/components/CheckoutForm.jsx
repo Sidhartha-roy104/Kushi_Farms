@@ -8,6 +8,11 @@ import { normalizePhone, isValidPhone } from '../lib/phone';
 import { openRazorpayCheckout } from '../lib/razorpay';
 import { getPincodeDeliveryInfo, ACTIVE_PINCODES, RATE_PER_KM } from '../lib/pincodes';
 
+const DAILY_SLOTS = [
+  'Morning (06:30–08:30 AM)',
+  'Evening (05:30–07:30 PM)'
+];
+
 export default function CheckoutForm({ onBack }) {
   const { cart, cartSummary, clearCart, closeAllOverlays } = useCart();
   const { settings } = useSettings();
@@ -19,6 +24,7 @@ export default function CheckoutForm({ onBack }) {
   const [address, setAddress] = useState('');
   const [landmark, setLandmark] = useState('');
   const [pincode, setPincode] = useState('');
+  const [deliverySlot, setDeliverySlot] = useState(DAILY_SLOTS[0]);
   const [paymentMethod, setPaymentMethod] = useState('razorpay');
 
   const [submitting, setSubmitting] = useState(false);
@@ -112,7 +118,8 @@ export default function CheckoutForm({ onBack }) {
               phone: cleanPhone,
               address: cleanAddress,
               landmark: cleanLandmark,
-              pincode: cleanPincode
+              pincode: cleanPincode,
+              deliverySlot
             },
             paymentMethod
           }
@@ -308,6 +315,23 @@ export default function CheckoutForm({ onBack }) {
             required
             disabled={submitting}
           />
+        </div>
+      </div>
+
+      <div className="form-field">
+        <label>Preferred Delivery Schedule</label>
+        <div className="cpkg-freq-group">
+          {DAILY_SLOTS.map((slot) => (
+            <button
+              key={slot}
+              type="button"
+              className={`cpkg-freq-pill${deliverySlot === slot ? ' active' : ''}`}
+              onClick={() => setDeliverySlot(slot)}
+              disabled={submitting}
+            >
+              {slot}
+            </button>
+          ))}
         </div>
       </div>
 

@@ -350,6 +350,7 @@
 .admin-toolbar-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -425,11 +426,15 @@
 
   .admin-toolbar-row {
     width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .admin-toolbar-row .admin-select {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 calc(50% - 4px);
+    min-width: 120px;
+    font-size: 0.82rem;
+    padding: 0 10px;
   }
 
   /* Switch Orders table to zero-scroll mobile cards */

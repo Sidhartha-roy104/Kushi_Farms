@@ -338,6 +338,21 @@ Deno.serve(async (req) => {
       );
     }
 
+    const deliverySlot = String(
+      customer.deliverySlot ||
+        customPackage?.dailySlot ||
+        subscriptionPlan?.dailySlot ||
+        'Morning (06:30–08:30 AM)'
+    ).trim();
+
+    const hasTwiceWeeklyItem =
+      Array.isArray(customPackage?.items) &&
+      customPackage.items.some((i: { frequency?: string }) => i.frequency === 'twice_weekly');
+    const twiceWeeklyDays =
+      hasTwiceWeeklyItem && customPackage?.twiceWeeklyDays
+        ? String(customPackage.twiceWeeklyDays).trim()
+        : null;
+
     // 3. Create order row
     const { data: order, error: orderError } = await supabase
       .from('orders')
@@ -346,7 +361,13 @@ Deno.serve(async (req) => {
         customer_email: customerEmail,
         customer_name: customerName,
         phone,
-        address: { street, landmark, pincode },
+        address: {
+          street,
+          landmark,
+          pincode,
+          delivery_slot: deliverySlot,
+          ...(twiceWeeklyDays ? { twice_weekly_days: twiceWeeklyDays } : {})
+        },
         subtotal,
         delivery_fee: deliveryFee,
         total,

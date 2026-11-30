@@ -46,7 +46,7 @@ const DAILY_SLOTS = [
   'Evening (05:30–07:30 PM)'
 ];
 
-const TWICE_WEEKLY_DAYS = ['Wed & Sun', 'Tue & Sat', 'Mon & Thu'];
+const TWICE_WEEKLY_DAYS = ['Sun - Wed', 'Mon - Thurs', 'Tues - Saturday'];
 
 const FESTIVAL_OPTIONS = [
   'Sankranti',
@@ -467,25 +467,23 @@ export default function CustomPackageBuilder() {
                   </div>
                 </div>
 
-                {hasTwiceWeekly && (
-                  <div>
-                    <span className="cpkg-field-label">2X / WEEK DAYS</span>
-                    <div className="cpkg-freq-group">
-                      {TWICE_WEEKLY_DAYS.map((days) => (
-                        <button
-                          key={days}
-                          type="button"
-                          className={`cpkg-freq-pill${
-                            twiceWeeklyDays === days ? ' active' : ''
-                          }`}
-                          onClick={() => setTwiceWeeklyDays(days)}
-                        >
-                          {days}
-                        </button>
-                      ))}
-                    </div>
+                <div>
+                  <span className="cpkg-field-label">2X / WEEK DAYS</span>
+                  <div className="cpkg-freq-group">
+                    {TWICE_WEEKLY_DAYS.map((days) => (
+                      <button
+                        key={days}
+                        type="button"
+                        className={`cpkg-freq-pill${
+                          twiceWeeklyDays === days ? ' active' : ''
+                        }`}
+                        onClick={() => setTwiceWeeklyDays(days)}
+                      >
+                        {days}
+                      </button>
+                    ))}
                   </div>
-                )}
+                </div>
               </div>
 
               <div style={{ marginTop: '14px' }}>

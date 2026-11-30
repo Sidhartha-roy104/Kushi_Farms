@@ -16,6 +16,9 @@ export default function OrdersTab({ onNotify }) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [slotFilter, setSlotFilter] = useState('all');
+  const [timeFilter, setTimeFilter] = useState('all'); // 'all' | 'recent_2h' | 'today' | 'week'
+  const [paymentFilter, setPaymentFilter] = useState('all'); // 'all' | 'paid' | 'cod' | 'pending'
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [generatingId, setGeneratingId] = useState(null);
@@ -84,16 +87,51 @@ export default function OrdersTab({ onNotify }) {
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const nowMs = Date.now();
+    const todayIst = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
     return orders.filter((o) => {
       const matchStatus = statusFilter === 'all' || o.status === statusFilter;
+      const slotText = String(o.address?.delivery_slot || '').toLowerCase();
+      const matchSlot =
+        slotFilter === 'all' ||
+        (slotFilter === 'morning' && slotText.includes('morning')) ||
+        (slotFilter === 'evening' && slotText.includes('evening'));
+
+      let matchTime = true;
+      if (timeFilter === 'recent_2h') {
+        matchTime = nowMs - new Date(o.created_at).getTime() <= 2 * 60 * 60 * 1000;
+      } else if (timeFilter === 'today') {
+        const orderIst = new Date(o.created_at).toLocaleDateString('en-CA', {
+          timeZone: 'Asia/Kolkata'
+        });
+        matchTime = orderIst === todayIst;
+      } else if (timeFilter === 'week') {
+        matchTime = nowMs - new Date(o.created_at).getTime() <= 7 * 24 * 60 * 60 * 1000;
+      }
+
+      const matchPayment =
+        paymentFilter === 'all' ||
+        (paymentFilter === 'paid' && o.payment_status === 'paid') ||
+        (paymentFilter === 'cod' && o.payment_method === 'cod') ||
+        (paymentFilter === 'pending' &&
+          (o.payment_status === 'pending' || o.payment_status === 'expired'));
+
       const matchQuery =
         !q ||
         (o.order_ref || '').toLowerCase().includes(q) ||
         (o.customer_name || '').toLowerCase().includes(q) ||
         (o.phone || '').toLowerCase().includes(q);
-      return matchStatus && matchQuery;
+      return matchStatus && matchSlot && matchTime && matchPayment && matchQuery;
     });
-  }, [orders, search, statusFilter]);
+  }, [orders, search, statusFilter, slotFilter, timeFilter, paymentFilter]);
+
+  const hasActiveFilters =
+    Boolean(search.trim()) ||
+    statusFilter !== 'all' ||
+    slotFilter !== 'all' ||
+    timeFilter !== 'all' ||
+    paymentFilter !== 'all';
 
   const handleStatusChange = async (orderId, nextStatus) => {
     if (!nextStatus || !supabase) return;
@@ -220,6 +258,57 @@ export default function OrdersTab({ onNotify }) {
               <option value="delivered">Delivered</option>
             </select>
 
+            <select
+              className="admin-select"
+              value={slotFilter}
+              onChange={(e) => setSlotFilter(e.target.value)}
+              aria-label="Filter orders by delivery slot"
+            >
+              <option value="all">All Slots</option>
+              <option value="morning">Morning Slot</option>
+              <option value="evening">Evening Slot</option>
+            </select>
+
+            <select
+              className="admin-select"
+              value={timeFilter}
+              onChange={(e) => setTimeFilter(e.target.value)}
+              aria-label="Filter orders by time"
+            >
+              <option value="all">All Time</option>
+              <option value="recent_2h">Recently Placed (2h)</option>
+              <option value="today">Today</option>
+              <option value="week">Last 7 Days</option>
+            </select>
+
+            <select
+              className="admin-select"
+              value={paymentFilter}
+              onChange={(e) => setPaymentFilter(e.target.value)}
+              aria-label="Filter orders by payment"
+            >
+              <option value="all">All Payments</option>
+              <option value="paid">Paid Online</option>
+              <option value="cod">COD</option>
+              <option value="pending">Pending / Expired</option>
+            </select>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="admin-btn-sm"
+                onClick={() => {
+                  setSearch('');
+                  setStatusFilter('all');
+                  setSlotFilter('all');
+                  setTimeFilter('all');
+                  setPaymentFilter('all');
+                }}
+              >
+                Clear
+              </button>
+            )}
+
             <button
               className="admin-btn-sm"
               onClick={loadOrders}
@@ -229,6 +318,17 @@ export default function OrdersTab({ onNotify }) {
             </button>
           </div>
         </div>
+      </div>
+
+      <div
+        style={{
+          fontSize: '0.8rem',
+          color: 'var(--text-secondary)',
+          marginBottom: '10px',
+          fontWeight: 600
+        }}
+      >
+        Showing {filteredOrders.length} of {orders.length} orders
       </div>
 
       {/* Mobile Card List (shown on <= 768px) */}
@@ -290,6 +390,22 @@ export default function OrdersTab({ onNotify }) {
                   <span style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     {(order.order_items || []).length} items
                   </span>
+                  {order.address?.delivery_slot && (
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        marginTop: '3px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        color: 'var(--brand-blue)'
+                      }}
+                    >
+                      {order.address.delivery_slot}
+                      {order.address.twice_weekly_days
+                        ? ` · 2x/Wk: ${order.address.twice_weekly_days}`
+                        : ''}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -397,6 +513,21 @@ export default function OrdersTab({ onNotify }) {
                     >
                       {order.phone}
                     </div>
+                    {order.address?.delivery_slot && (
+                      <div
+                        style={{
+                          fontSize: '0.74rem',
+                          color: 'var(--brand-blue)',
+                          fontWeight: 600,
+                          marginTop: '2px'
+                        }}
+                      >
+                        {order.address.delivery_slot}
+                        {order.address.twice_weekly_days
+                          ? ` · 2x/Wk: ${order.address.twice_weekly_days}`
+                          : ''}
+                      </div>
+                    )}
                   </td>
                   <td>{(order.order_items || []).length} items</td>
                   <td>
@@ -508,6 +639,26 @@ export default function OrdersTab({ onNotify }) {
                   ? `, ${selectedOrder.address.landmark}`
                   : ''}{' '}
                 — {selectedOrder.address?.pincode}
+              </div>
+              {selectedOrder.address?.delivery_slot && (
+                <div>
+                  <strong>Delivery Schedule:</strong>{' '}
+                  {selectedOrder.address.delivery_slot}
+                </div>
+              )}
+              {selectedOrder.address?.twice_weekly_days && (
+                <div>
+                  <strong>2x / Week Days:</strong>{' '}
+                  {selectedOrder.address.twice_weekly_days}
+                </div>
+              )}
+              <div>
+                <strong>Placed On:</strong>{' '}
+                {new Date(selectedOrder.created_at).toLocaleString('en-IN', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                  timeZone: 'Asia/Kolkata'
+                })}
               </div>
               <div>
                 <strong>Payment:</strong> {selectedOrder.payment_method} (
