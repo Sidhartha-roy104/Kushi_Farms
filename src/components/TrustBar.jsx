@@ -128,10 +128,6 @@ export default function TrustBar() {
     'sweet-corn': 'Sweet Corn',
     'green-peas': 'Green Peas'
   };
-  const getMinPrice = (prod) => {
-    const prices = (prod?.variants || []).map((v) => Number(v.price)).filter((n) => !Number.isNaN(n));
-    return prices.length > 0 ? Math.min(...prices) : 0;
-  };
 
   const [activePlanKey, setActivePlanKey] = useState(null);
   const [modalStep, setModalStep] = useState('details'); // 'details' | 'checkout'
@@ -388,7 +384,6 @@ export default function TrustBar() {
                   <span className="hero-daily-name">
                     {SHORT_DAILY_NAMES[prod.id] || prod.name}
                   </span>
-                  <span className="hero-daily-price">₹{getMinPrice(prod)}</span>
                 </button>
               ))}
             </div>

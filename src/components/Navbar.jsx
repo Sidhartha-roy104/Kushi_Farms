@@ -1,18 +1,50 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
-import { useCart } from '../context/CartContext';
+import { useCart, formatINR } from '../context/CartContext';
 import { useCustomer } from '../context/CustomerContext';
 import { WHATSAPP_NUMBER } from '../data/products';
 
 export default function Navbar() {
-  const { searchInput, setSearchInput, cartSummary, cartPop, openOverlay } =
-    useCart();
+  const {
+    products,
+    searchInput,
+    setSearchInput,
+    setCategory,
+    cartSummary,
+    cartPop,
+    openOverlay,
+    openQuickView
+  } = useCart();
   const { isLoggedIn } = useCustomer();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const mobileSearchRef = useRef(null);
+
+  const searchMatches = useMemo(() => {
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return [];
+    return products
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          String(p.category || '').toLowerCase().includes(q) ||
+          String(p.badge || '').toLowerCase().includes(q)
+      )
+      .slice(0, 5);
+  }, [products, searchInput]);
+
+  const jumpToResults = () => {
+    setCategory('all');
+    setMobileSearchOpen(false);
+    setTimeout(() => {
+      const target =
+        document.getElementById('productsGrid') ||
+        document.getElementById('products');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -41,7 +73,7 @@ export default function Navbar() {
 
   const handleSearchKeyDown = (e) => {
     if (e.key === 'Enter') {
-      document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
+      jumpToResults();
     }
   };
 
@@ -263,55 +295,101 @@ export default function Navbar() {
 
         {mobileSearchOpen && (
           <div className="mobile-search-bar">
-            <div className="search-wrap" style={{ maxWidth: '100%', flex: 1 }}>
-              <svg
-                className="search-icon"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input
-                ref={mobileSearchRef}
-                type="search"
-                className="search-input"
-                placeholder="Search milk, curd, paneer, ghee..."
-                aria-label="Search products"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    setMobileSearchOpen(false);
-                    document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }}
-              />
+            <div className="mobile-search-row">
+              <div className="search-wrap" style={{ maxWidth: '100%', flex: 1 }}>
+                <svg
+                  className="search-icon"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  ref={mobileSearchRef}
+                  type="text"
+                  enterKeyHint="search"
+                  className="search-input"
+                  placeholder="Search milk, curd, paneer, ghee..."
+                  aria-label="Search products"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      jumpToResults();
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className={`search-clear${searchInput ? ' visible' : ''}`}
+                  aria-label="Clear search"
+                  onClick={() => setSearchInput('')}
+                >
+                  &times;
+                </button>
+              </div>
               <button
                 type="button"
-                className={`search-clear${searchInput ? ' visible' : ''}`}
-                aria-label="Clear search"
-                onClick={() => setSearchInput('')}
+                className="btn-primary mobile-search-go"
+                onClick={jumpToResults}
               >
-                &times;
+                Go
               </button>
             </div>
-            <button
-              type="button"
-              className="btn-primary mobile-search-go"
-              onClick={() => {
-                setMobileSearchOpen(false);
-                document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Go
-            </button>
+
+            {searchInput.trim().length > 0 && (
+              <div className="mobile-search-results">
+                {searchMatches.length === 0 ? (
+                  <div className="mobile-search-empty">
+                    No products match &quot;{searchInput.trim()}&quot;
+                  </div>
+                ) : (
+                  searchMatches.map((prod) => {
+                    const minPrice = Math.min(
+                      ...(prod.variants || []).map((v) => Number(v.price))
+                    );
+                    return (
+                      <button
+                        key={prod.id}
+                        type="button"
+                        className="mobile-search-item"
+                        onClick={() => {
+                          setMobileSearchOpen(false);
+                          openQuickView(prod.id);
+                        }}
+                      >
+                        <img
+                          src={prod.image}
+                          alt={prod.name}
+                          width="36"
+                          height="36"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = prod.fallback;
+                          }}
+                        />
+                        <div className="mobile-search-item-info">
+                          <strong>{prod.name}</strong>
+                          <span>
+                            {prod.isActive === false
+                              ? 'Currently Not Available'
+                              : `From ${formatINR(minPrice)}`}
+                          </span>
+                        </div>
+                        <span className="mobile-search-item-action">View →</span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            )}
           </div>
         )}
 

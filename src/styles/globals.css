@@ -531,7 +531,7 @@ h4 {
     right: 14px;
     margin-top: 8px;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 8px;
     padding: 10px 12px;
     background: rgba(255, 255, 255, 0.99);
@@ -540,6 +540,85 @@ h4 {
     border-radius: 20px;
     box-shadow: var(--shadow-lg);
     z-index: 124;
+  }
+
+  .mobile-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 8px;
+  }
+
+  .mobile-search-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: 12px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobile-search-item:hover {
+    background: var(--bg-ice);
+  }
+
+  .mobile-search-item img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .mobile-search-item-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .mobile-search-item-info strong {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--navy-deep);
+    line-height: 1.2;
+  }
+
+  .mobile-search-item-info span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--brand-green-dark);
+    font-weight: 600;
+  }
+
+  .mobile-search-item-action {
+    font-family: var(--font-heading);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--brand-blue);
+    flex-shrink: 0;
+  }
+
+  .mobile-search-empty {
+    padding: 8px 6px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  #productsGrid {
+    scroll-margin-top: 96px;
   }
 
   .mobile-search-go {
