@@ -66,17 +66,16 @@ export default function QuickViewModal() {
             </div>
 
             <div className="qv-content">
-              <span
-                className="product-brand-line"
-                style={{ marginBottom: 0 }}
-              >
-                {product.brandLine}
-              </span>
-              <div className="product-title-row" style={{ marginBottom: 0 }}>
-                <h3 id="qvTitle" style={{ fontSize: '1.55rem' }}>
-                  {product.name}
-                </h3>
-                <span className="purity-pill">{product.purity}</span>
+              <div className="qv-head-group">
+                <span className="product-brand-line" style={{ marginBottom: '2px' }}>
+                  {product.brandLine}
+                </span>
+                <div className="product-title-row" style={{ marginBottom: 0 }}>
+                  <h3 id="qvTitle" className="qv-title">
+                    {product.name}
+                  </h3>
+                  <span className="purity-pill">{product.purity}</span>
+                </div>
               </div>
 
               <div className="qv-pills">
@@ -90,46 +89,8 @@ export default function QuickViewModal() {
                 ))}
               </div>
 
-              <p
-                style={{
-                  fontSize: '0.92rem',
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.65
-                }}
-              >
-                {product.description}
-              </p>
-
-              <div className="qv-tip-box">
-                <strong>Indian Kitchen Tip</strong>
-                {product.kitchenTip}
-              </div>
-
-              <div
-                className="qv-tip-box"
-                style={{
-                  background: 'var(--bg-ice)',
-                  borderColor: 'var(--border-subtle)'
-                }}
-              >
-                <strong>Freshness &amp; Storage</strong>
-                {product.freshness}
-              </div>
-
               <div>
-                <span
-                  style={{
-                    display: 'block',
-                    fontFamily: 'var(--font-heading)',
-                    fontSize: '0.76rem',
-                    fontWeight: 800,
-                    color: 'var(--text-secondary)',
-                    marginBottom: '8px',
-                    letterSpacing: '0.05em'
-                  }}
-                >
-                  CHOOSE PACK SIZE
-                </span>
+                <span className="qv-size-label">CHOOSE PACK SIZE</span>
                 <div className="variant-group" style={{ marginBottom: 0 }}>
                   {product.variants.map((v, i) => (
                     <button
@@ -144,17 +105,37 @@ export default function QuickViewModal() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px',
-                  paddingTop: '14px',
-                  borderTop: '1px solid var(--border-subtle)',
-                  marginTop: 'auto'
-                }}
-              >
+              {product.description && (
+                <p className="qv-desc">{product.description}</p>
+              )}
+
+              {(product.kitchenTip || product.freshness) && (
+                <details className="qv-details-toggle">
+                  <summary>Kitchen &amp; Storage Tips</summary>
+                  <div className="qv-details-body">
+                    {product.kitchenTip && (
+                      <div className="qv-tip-box">
+                        <strong>Indian Kitchen Tip</strong>
+                        {product.kitchenTip}
+                      </div>
+                    )}
+                    {product.freshness && (
+                      <div
+                        className="qv-tip-box"
+                        style={{
+                          background: 'var(--bg-ice)',
+                          borderColor: 'var(--border-subtle)'
+                        }}
+                      >
+                        <strong>Freshness &amp; Storage</strong>
+                        {product.freshness}
+                      </div>
+                    )}
+                  </div>
+                </details>
+              )}
+
+              <div className="qv-footer-bar">
                 <div className="price-block">
                   <span
                     className="price-value"
