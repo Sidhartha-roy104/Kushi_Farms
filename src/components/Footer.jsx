@@ -50,8 +50,8 @@ export default function Footer() {
             <h4>Visit us</h4>
             <ul>
               <li>
-                Chaparam Village, Patrunivalasa Post, Srikakulam, Andhra
-                Pradesh, India
+                Near Sri Sai Dental College, Chapuram Village, Balaga Main Rd,
+                Patrunivalasa Post, Srikakulam, Andhra Pradesh 532401
               </li>
               <li>
                 <strong>Open 06:30 AM–10:00 PM</strong>

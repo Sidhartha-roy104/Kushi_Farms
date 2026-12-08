@@ -5,7 +5,7 @@ function buildEmailHtml({ type, email, orderRef, items, total, startDate, endDat
   const header = `
     <div style="background:#092554;color:#ffffff;padding:24px 28px;border-radius:14px 14px 0 0;font-family:Arial,sans-serif;">
       <h1 style="margin:0;font-size:20px;">Kushi Dairy Products</h1>
-      <p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">Chaparam Village, Srikakulam</p>
+      <p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">Near Sri Sai Dental College, Chapuram Village, Balaga Main Rd, Patrunivalasa Post, Srikakulam 532401</p>
     </div>
   `;
 

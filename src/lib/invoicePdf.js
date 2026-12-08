@@ -38,7 +38,7 @@ export async function downloadInvoicePdf({
   doc.setFontSize(10);
   doc.text(storeName, 40, 54);
   doc.text(
-    `Chaparam Village, Patrunivalasa Post, Srikakulam, AP | +91 ${storePhone}`,
+    `Near Sri Sai Dental College, Chapuram Village, Balaga Main Rd, Patrunivalasa Post, Srikakulam, AP 532401 | +91 ${storePhone}`,
     40,
     70
   );

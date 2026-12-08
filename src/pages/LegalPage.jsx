@@ -11,7 +11,7 @@ const POLICIES = {
     sections: [
       {
         heading: '1. About Us',
-        body: 'This website (kushifarm.com) is operated by Kushi Dairy Products, located at Chaparam Village, Patrunivalasa Post, Srikakulam, Andhra Pradesh, India.'
+        body: 'This website (kushidairy.com) is operated by Kushi Dairy Products, located at Near Sri Sai Dental College, Chapuram Village, Balaga Main Rd, Patrunivalasa Post, Srikakulam, Andhra Pradesh 532401, India.'
       },
       {
         heading: '2. Orders & Availability',
@@ -87,7 +87,7 @@ const POLICIES = {
     sections: [
       {
         heading: '1. Serviceable Areas',
-        body: 'Kushi Dairy Products currently delivers across Chaparam Village, Patrunivalasa, and serviceable Srikakulam pincodes (532401, 532001, 532402, 532410, 532403, 532405) at ₹10/km from our Chaparam store. You can check your pincode on the home page before ordering.'
+        body: 'Kushi Dairy Products currently delivers across Chapuram Village, Patrunivalasa, Balaga, and serviceable Srikakulam pincodes (532401, 532001, 532402, 532410, 532403, 532405) at ₹10/km from our Chapuram store. You can check your pincode on the home page before ordering.'
       },
       {
         heading: '2. Delivery Hours & Timelines',

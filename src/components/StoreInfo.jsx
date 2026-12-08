@@ -63,11 +63,11 @@ export default function StoreInfo() {
                   </svg>
                 </span>
                 <div>
-                  <strong>Chaparam Village, Patrunivalasa Post</strong>
+                  <strong>Near Sri Sai Dental College, Chapuram Village</strong>
                   <span>
-                    Srikakulam, Andhra Pradesh ·{' '}
+                    Balaga Main Rd, Patrunivalasa Post, Srikakulam, Andhra Pradesh 532401 ·{' '}
                     <a
-                      href="https://maps.google.com/?q=Chaparam+Village,+Patrunivalasa+Post,+Srikakulam,+Andhra+Pradesh"
+                      href="https://share.google/JctSK0x3O01J9AvXS"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="store-tile-link"

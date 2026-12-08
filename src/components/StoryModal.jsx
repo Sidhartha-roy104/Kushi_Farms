@@ -35,10 +35,11 @@ export default function StoryModal() {
           lineHeight: 1.7
         }}
       >
-        Kushi Dairy Products started with a simple neighbourhood promise in
-        Chaparam Village, Patrunivalasa Post: bring clean, honest milk, curd,
-        ghee, and everyday kitchen essentials directly to families across
-        Srikakulam without unnecessary middlemen.
+        Kushi Dairy Products started with a simple neighbourhood promise near
+        Sri Sai Dental College, Chapuram Village, Balaga Main Rd, Patrunivalasa
+        Post: bring clean, honest milk, curd, ghee, and everyday kitchen
+        essentials directly to families across Srikakulam without unnecessary
+        middlemen.
       </p>
       <p
         style={{
